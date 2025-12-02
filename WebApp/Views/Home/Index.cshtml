@@ -1,0 +1,168 @@
+﻿@model List<WebApp.Models.Category>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container-fluid mt-3">
+    <div class="row">
+        <!-- Sol Sidebar - Kategori Menüsü -->
+        <div class="col-md-3 col-lg-3 mb-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Kategoriler
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="accordion accordion-flush" id="categoryAccordion">
+                        @foreach (var category in Model)
+                        {
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading@(category.Id)">
+                                    <button class="accordion-button @(category != Model.First() ? "collapsed" : "")" 
+                                            type="button" 
+                                            data-bs-toggle="collapse" 
+                                            data-bs-target="#collapse@(category.Id)" 
+                                            aria-expanded="@(category == Model.First() ? "true" : "false")"
+                                            aria-controls="collapse@(category.Id)">
+                                        <div class="d-flex align-items-center w-100">
+                                            <span class="category-icon-large me-2" style="font-size: 1.5rem;">@category.ImageUrl</span>
+                                            <span class="flex-grow-1 text-start">@category.Name <span class="product-count-text">(@category.ProductCount)</span></span>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="collapse@(category.Id)" 
+                                     class="accordion-collapse collapse @(category == Model.First() ? "show" : "")" 
+                                     aria-labelledby="heading@(category.Id)" 
+                                     data-bs-parent="#categoryAccordion">
+                                    <div class="accordion-body p-2">
+                                        @if (category.SubCategories.Any())
+                                        {
+                                            <ul class="list-unstyled mb-0">
+                                                @foreach (var subCategory in category.SubCategories)
+                                                {
+                                                    <li class="mb-1">
+                                                        <a asp-controller="Category" asp-action="Details" asp-route-id="@subCategory.Id" 
+                                                           class="text-decoration-none d-flex align-items-center p-2 rounded category-link">
+                                                            <span class="category-icon-small me-2" style="font-size: 1.2rem;">@subCategory.ImageUrl</span>
+                                                            <span class="flex-grow-1">@subCategory.Name <span class="product-count-text">(@subCategory.ProductCount)</span></span>
+                                                        </a>
+                                                        @if (subCategory.SubCategories.Any())
+                                                        {
+                                                            <ul class="list-unstyled ms-3 mt-1">
+                                                                @foreach (var thirdCategory in subCategory.SubCategories)
+                                                                {
+                                                                    <li>
+                                                                        <a asp-controller="Category" asp-action="Details" asp-route-id="@thirdCategory.Id" 
+                                                                           class="text-decoration-none d-flex align-items-center p-1 rounded category-link-small">
+                                                                            <span class="category-icon-tiny me-1" style="font-size: 1rem;">@thirdCategory.ImageUrl</span>
+                                                                            <span class="small flex-grow-1">@thirdCategory.Name <span class="product-count-text">(@thirdCategory.ProductCount)</span></span>
+                                                                        </a>
+                                                                    </li>
+                                                                }
+                                                            </ul>
+                                                        }
+                                                    </li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="Category" asp-action="Details" asp-route-id="@category.Id" 
+                                               class="btn btn-sm btn-outline-primary w-100">
+                                                Tümünü Gör
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <form asp-controller="Home" asp-action="RefreshCache" method="post" class="d-grid">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-warning btn-sm">
+                            🔄 Cache'i Yenile
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ İçerik Alanı -->
+        <div class="col-md-9 col-lg-9">
+            <!-- İçerik alanı boş bırakıldı -->
+        </div>
+    </div>
+</div>
+
+<style>
+    .category-link {
+        transition: all 0.2s;
+        color: #333;
+    }
+    
+    .category-link:hover {
+        background-color: #f0f0f0;
+        color: #0d6efd;
+        transform: translateX(5px);
+    }
+    
+    .category-link-small {
+        transition: all 0.2s;
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .category-link-small:hover {
+        background-color: #f8f9fa;
+        color: #0d6efd;
+    }
+    
+    .accordion-button:not(.collapsed) {
+        background-color: #e7f1ff;
+        color: #0d6efd;
+    }
+    
+    .accordion-button:focus {
+        box-shadow: none;
+        border-color: #0d6efd;
+    }
+    
+    .sticky-top {
+        z-index: 1020;
+    }
+    
+    .product-count-text {
+        font-style: italic;
+        color: #6c757d;
+        font-weight: normal;
+        font-size: 0.9em;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+    </script>
+}

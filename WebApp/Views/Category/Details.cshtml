@@ -1,0 +1,134 @@
+@model WebApp.Models.Category
+@{
+    ViewData["Title"] = Model.Name + " - Detay";
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Category" asp-action="Index">Kategoriler</a></li>
+            @if (Model.ParentCategory != null)
+            {
+                <li class="breadcrumb-item">
+                    <a asp-action="Details" asp-route-id="@Model.ParentCategory.Id">@Model.ParentCategory.Name</a>
+                </li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    <div class="category-icon-large bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 120px; height: 120px; font-size: 3rem; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        @Model.Name.Substring(0, 1)
+                    </div>
+                    <h2 class="card-title">@Model.Name</h2>
+                    <p class="text-muted">@(Model.Description ?? "Kategori açıklaması")</p>
+                    
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-around mb-3">
+                            <div class="text-center">
+                                <div class="h4 text-primary">@Model.ProductCount</div>
+                                <small class="text-muted">Ürün</small>
+                            </div>
+                            <div class="text-center">
+                                <div class="h4 text-success">@Model.SubCategories.Count</div>
+                                <small class="text-muted">Alt Kategori</small>
+                            </div>
+                            <div class="text-center">
+                                <div class="h4 text-info">@Model.Level</div>
+                                <small class="text-muted">Seviye</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.ParentCategory != null)
+                    {
+                        <div class="mt-3">
+                            <small class="text-muted d-block mb-1">Üst Kategori:</small>
+                            <a asp-action="Details" asp-route-id="@Model.ParentCategory.Id" class="btn btn-outline-secondary btn-sm">
+                                @Model.ParentCategory.Name
+                            </a>
+                        </div>
+                    }
+
+                    <div class="mt-3">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            ← Kategorilere Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            @if (Model.SubCategories.Any())
+            {
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            📋 Alt Kategoriler (@Model.SubCategories.Count)
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            @foreach (var subCategory in Model.SubCategories)
+                            {
+                                <div class="col-md-6">
+                                    <div class="card h-100 border">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="category-icon-small bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                                     style="width: 40px; height: 40px; font-size: 1rem; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                                    @subCategory.Name.Substring(0, 1)
+                                                </div>
+                                                <h6 class="card-title mb-0">@subCategory.Name</h6>
+                                            </div>
+                                            <p class="card-text small text-muted mb-2">
+                                                @(subCategory.Description ?? "Alt kategori açıklaması")
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="badge bg-success">@subCategory.ProductCount ürün</span>
+                                                @if (subCategory.SubCategories.Any())
+                                                {
+                                                    <span class="badge bg-info">@subCategory.SubCategories.Count alt kategori</span>
+                                                }
+                                            </div>
+                                            <a asp-action="Details" asp-route-id="@subCategory.Id" class="btn btn-primary btn-sm w-100">
+                                                Detayları Gör
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow">
+                    <div class="card-body text-center py-5">
+                        <div style="font-size: 3rem; color: #ccc;">📦</div>
+                        <p class="text-muted mt-3">Bu kategorinin alt kategorisi bulunmamaktadır.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .category-icon-large {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .category-icon-small {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+</style>
+

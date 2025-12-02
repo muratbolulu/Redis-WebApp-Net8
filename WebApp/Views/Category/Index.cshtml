@@ -1,0 +1,105 @@
+@model List<WebApp.Models.Category>
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-5 fw-bold text-primary">Kategoriler</h1>
+        <div>
+            <span class="badge bg-info fs-6">Toplam: @ViewBag.TotalCategories kategori</span>
+            <form asp-action="RefreshCache" method="post" class="d-inline ms-2">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-warning btn-sm">
+                    🔄 Cache'i Yenile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        @foreach (var category in Model)
+        {
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card h-100 shadow-sm category-card" style="transition: transform 0.2s;">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="category-icon bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                 style="width: 50px; height: 50px; font-size: 1.5rem; font-weight: bold;">
+                                @category.Name.Substring(0, 1)
+                            </div>
+                            <h5 class="card-title mb-0 ms-3 flex-grow-1">@category.Name</h5>
+                        </div>
+                        
+                        <p class="card-text text-muted small mb-2">
+                            @(category.Description ?? "Kategori açıklaması")
+                        </p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-success">@category.ProductCount ürün</span>
+                            <span class="badge bg-secondary">@category.SubCategories.Count alt kategori</span>
+                        </div>
+
+                        @if (category.SubCategories.Any())
+                        {
+                            <div class="mb-3">
+                                <small class="text-muted d-block mb-2"><strong>Alt Kategoriler:</strong></small>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var subCat in category.SubCategories.Take(3))
+                                    {
+                                        <span class="badge bg-light text-dark border">@subCat.Name</span>
+                                    }
+                                    @if (category.SubCategories.Count > 3)
+                                    {
+                                        <span class="badge bg-light text-dark border">+@(category.SubCategories.Count - 3) daha</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <a asp-action="Details" asp-route-id="@category.Id" class="btn btn-primary btn-sm w-100">
+                            Detayları Gör →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .category-icon {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+    </script>
+}
+
